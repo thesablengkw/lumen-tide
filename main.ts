@@ -1,12 +1,10 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
+// LUMEN TIDE — Run the Kalapara Harbour (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// modules, Three.js vendored under game/vendor/, no network request), and the program hands it in.
+// It copies game/ and screenshots/ from beside this file to /output and writes /output/dossier.json,
+// the summary the judge reads, with the vendored make.fun library. Pilot the hover-skiff MSV Lumen
+// down the dusk channel: collect glowing tide-orbs, dodge mine-buoys, graze a mine for a RISK BONUS.
+// Put your 3 or 4 PNG or JPEG screenshots in screenshots/ (the first by name is the cover) and run it.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
@@ -43,6 +41,17 @@ try {
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
+  // LUMEN TIDE: a one-line summary on stdout so a local run shows what was handed in.
+  // Summary only — the dossier is already written, so a failure here never fails the run.
+  try {
+    const shots = existsSync(join(out, 'screenshots'))
+      ? readdirSync(join(out, 'screenshots')).filter((n) => !n.startsWith('.')).length
+      : 0;
+    const dossierBytes = lstatSync(join(out, 'dossier.json')).size;
+    console.log(`LUMEN TIDE: handed in game/ + ${shots} screenshot(s); dossier.json ${dossierBytes} bytes -> ${join(out, 'dossier.json')}`);
+  } catch {
+    // Summary only; the dossier is already written.
+  }
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
